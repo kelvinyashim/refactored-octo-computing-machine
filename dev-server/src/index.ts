@@ -17,7 +17,7 @@ export async function startDevServer(port: number, host: string, vmUri: string) 
   const reloadForwarder = new ReloadForwarder(vmConnection, deviceStore);
   const vmProxy = new VmProxy(vmConnection);
 
-  const messageRouter = new MessageRouter(deviceStore);
+  const messageRouter = new MessageRouter(deviceStore, host, port);
   
   const httpServer = new HttpServer();
   const wsServer = new WsServer(deviceStore, messageRouter);

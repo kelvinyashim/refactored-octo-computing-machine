@@ -14,7 +14,11 @@ export class MessageRouter {
   // but for the sake of structure we pass dependencies to handle routes.
   // We'll mock the vmServiceProxy for now, which normally comes from the VM Bridge.
   
-  constructor(private store: DeviceStore) {}
+  constructor(
+    private store: DeviceStore,
+    private host: string,
+    private port: number
+  ) {}
 
   public handleMessage(session: DeviceSession, message: AnyMessage) {
     if (message.type !== 'heartbeat') {
@@ -50,7 +54,7 @@ export class MessageRouter {
       timestamp: new Date().toISOString(),
       sessionId: session.sessionId,
       project: 'flutterlink_project', // TODO: Get from ProjectInfo
-      vmServiceProxy: `ws://localhost:5173/vm`, // TODO: Make dynamic
+      vmServiceProxy: `ws://${this.host}:${this.port}/vm`,
       serverVersion: '1.0.0'
     };
 
