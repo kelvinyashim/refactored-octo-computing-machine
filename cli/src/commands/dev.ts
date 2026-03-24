@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import chokidar from 'chokidar';
 import * as readline from 'readline';
+import chalk from 'chalk';
 
 import { loadConfig } from '../utils/config';
 import { Logger } from '../utils/logger';
@@ -69,17 +70,19 @@ export function devCommand() {
 
       flutterRunner.on('vmServiceUri', async (vmUri: string) => {
         try {
+          // Generate QR
+          const url = buildConnectionUrl(lanIp as string, port, projectName, '1.0.0');
+          
           // Dev Server Launch
           devServerLauncher = new DevServerLauncher();
-          await devServerLauncher.start(port, lanIp as string, vmUri);
+          await devServerLauncher.start(port, lanIp as string, vmUri, url);
 
           // Connect direct VM client for Hot Reloads
           vmClient = new VmServiceClient(vmUri);
           await vmClient.connect();
           reloadHandler = new VmReloadHandler(vmClient);
           
-          // Generate QR
-          const url = buildConnectionUrl(lanIp as string, port, projectName, '1.0.0');
+          // Generate QR in terminal
           generateQr(url, config.qr.size === 'small');
 
           // Setup File Watching
@@ -101,7 +104,7 @@ export function devCommand() {
           });
 
           // Interactive terminal
-          setupInteractiveTerminal(reloadHandler, flutterRunner, devServerLauncher);
+          setupInteractiveTerminal(reloadHandler, flutterRunner, devServerLauncher, lanIp as string, port);
         } catch (e: any) {
           handleError('Failed during startup orchestration', e);
         }
@@ -123,7 +126,13 @@ export function devCommand() {
   return cmd;
 }
 
-function setupInteractiveTerminal(reloadHandler: VmReloadHandler, runner: FlutterRunner, serverLauncher: DevServerLauncher) {
+function setupInteractiveTerminal(
+  reloadHandler: VmReloadHandler, 
+  runner: FlutterRunner, 
+  serverLauncher: DevServerLauncher,
+  host: string,
+  port: number
+) {
   readline.emitKeypressEvents(process.stdin);
   if (process.stdin.isTTY) {
     process.stdin.setRawMode(true);
@@ -151,6 +160,14 @@ function setupInteractiveTerminal(reloadHandler: VmReloadHandler, runner: Flutte
     }
   });
 
-  console.log('--- Interactive Terminal ---');
-  console.log('Press "r" to hot reload, "R" to hot restart, "q" to quit.');
+  Logger.divider();
+  console.log(chalk.bold.white('\n  🚀 FlutterLink Dev Server is Running'));
+  console.log(chalk.gray('  Dashboard: ') + chalk.cyan.underline(`http://${host}:${port}`));
+  console.log(chalk.gray('  Status:    ') + chalk.green('Waiting for device connection...'));
+  
+  console.log(chalk.bold.white('\n  Interactive Commands:'));
+  console.log(chalk.gray('  › Press ') + chalk.white.bold('r') + chalk.gray(' to hot reload'));
+  console.log(chalk.gray('  › Press ') + chalk.white.bold('R') + chalk.gray(' to hot restart'));
+  console.log(chalk.gray('  › Press ') + chalk.white.bold('q') + chalk.gray(' to quit'));
+  Logger.divider();
 }

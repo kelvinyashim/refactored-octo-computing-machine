@@ -7,7 +7,7 @@ import { VmConnection } from './vm_bridge/vm_connection';
 import { VmProxy } from './vm_bridge/vm_proxy';
 import { ReloadForwarder } from './vm_bridge/reload_forwarder';
 
-export async function startDevServer(port: number, host: string, vmUri: string) {
+export async function startDevServer(port: number, host: string, vmUri: string, connectionUrl: string) {
   console.log(`[DevServer] Starting on ${host}:${port}`);
 
   const deviceStore = new DeviceStore();
@@ -19,8 +19,8 @@ export async function startDevServer(port: number, host: string, vmUri: string) 
 
   const messageRouter = new MessageRouter(deviceStore, host, port);
   
-  const httpServer = new HttpServer();
-  const wsServer = new WsServer(deviceStore, messageRouter);
+  const httpServer = new HttpServer(deviceStore, reloadForwarder);
+  const wsServer = new WsServer(deviceStore, messageRouter, connectionUrl);
 
   try {
     const serverParams = await httpServer.listen(port, host);
@@ -52,5 +52,6 @@ if (require.main === module) {
   const PORT = parseInt(process.env.FLUTTERLINK_PORT || '5173', 10);
   const HOST = process.env.FLUTTERLINK_HOST || '0.0.0.0';
   const VM_URI = process.env.FLUTTERLINK_VM_URI || 'ws://127.0.0.1:12345/ws';
-  startDevServer(PORT, HOST, VM_URI);
+  const CONNECTION_URL = process.env.FLUTTERLINK_CONNECTION_URL || 'flutterlink://connect';
+  startDevServer(PORT, HOST, VM_URI, CONNECTION_URL);
 }

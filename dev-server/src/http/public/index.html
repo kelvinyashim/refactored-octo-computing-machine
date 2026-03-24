@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlutterLink Dashboard 🚀</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <span class="logo-icon">🚀</span>
+                <h1 class="logo-text">FlutterLink</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="#devices" class="nav-item">
+                    <span class="nav-icon">📱</span> Devices
+                </a>
+                <a href="#logs" class="nav-item">
+                    <span class="nav-icon">📝</span> Logs
+                </a>
+                <a href="#settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">Server Online</span>
+                </div>
+                <div class="project-info">
+                    <p class="project-name" id="projectName">...</p>
+                    <p class="project-version">v1.0.0</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="logSearch" placeholder="Filter logs...">
+                </div>
+                <div class="actions">
+                    <button id="btnReload" class="btn btn-primary" title="Hot Reload (r)">
+                        <span>⚡</span> Reload
+                    </button>
+                    <button id="btnRestart" class="btn btn-secondary" title="Hot Restart (R)">
+                        <span>🔄</span> Restart
+                    </button>
+                </div>
+            </header>
+
+            <section class="content-grid">
+                <!-- Stats / Overview -->
+                <div class="card stat-card" id="qrCard">
+                    <h3>Connect Device</h3>
+                    <div class="qr-container">
+                        <div id="qrCodePlaceholder" class="qr-placeholder">
+                            <!-- QR Code will be rendered here -->
+                             Loading QR...
+                        </div>
+                    </div>
+                    <p class="qr-hint">Scan with the FlutterLink Runtime App</p>
+                </div>
+
+                <div class="card device-card">
+                    <h3>Connected Devices</h3>
+                    <div id="deviceList" class="device-list">
+                        <div class="empty-state">No devices connected</div>
+                    </div>
+                </div>
+
+                <!-- Log Viewer -->
+                <div class="card log-card full-width">
+                    <div class="card-header">
+                        <h3>Real-time Logs</h3>
+                        <div class="log-controls">
+                            <button id="btnClearLogs" class="btn btn-icon" title="Clear Logs">🗑️</button>
+                            <button id="btnAutoScroll" class="btn btn-icon active" title="Toggle Auto-scroll">⏬</button>
+                        </div>
+                    </div>
+                    <div id="logContainer" class="log-container">
+                        <!-- Logs will appear here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="index.js"></script>
+</body>
+</html>

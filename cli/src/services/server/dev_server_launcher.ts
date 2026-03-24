@@ -5,7 +5,7 @@ import { Logger } from '../../utils/logger';
 export class DevServerLauncher {
   private process?: ChildProcess;
 
-  public async start(port: number, host: string, vmUri: string): Promise<void> {
+  public async start(port: number, host: string, vmUri: string, connectionUrl: string): Promise<void> {
     Logger.step(`Launching Dev Server on ${host}:${port}...`);
 
     return new Promise((resolve, reject) => {
@@ -17,7 +17,8 @@ export class DevServerLauncher {
           ...process.env,
           FLUTTERLINK_PORT: port.toString(),
           FLUTTERLINK_HOST: host,
-          FLUTTERLINK_VM_URI: vmUri
+          FLUTTERLINK_VM_URI: vmUri,
+          FLUTTERLINK_CONNECTION_URL: connectionUrl
         },
         stdio: 'pipe' // Pipe output for potential debugging
       });
